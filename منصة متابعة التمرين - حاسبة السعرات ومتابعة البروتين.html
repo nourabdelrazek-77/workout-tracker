@@ -1,0 +1,2627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة متابعة التمرين</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            cardbg: '#121216',
+            cardelevated: '#1b1b22',
+            borderdark: '#2a2a35',
+            gold: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #09090b;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a2a35;
+      border-radius: 9999px;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
+    }
+    .timer-finished-pulse {
+      animation: pulseGold 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-100 min-h-screen flex flex-col">
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur border-b border-borderdark">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-400 font-extrabold text-lg shrink-0 shadow-sm">
+          🏋️
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-white truncate">منصة متابعة التمرين</h1>
+          <p class="text-[11px] text-slate-400 truncate">تتبع الأوزان، مؤقت الراحة، وتطور وزن الجسم</p>
+        </div>
+      </div>
+
+      <!-- Active Profile Switcher Button -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="downloadPlatformBtn"
+          type="button"
+          onclick="downloadAppHtmlFile()"
+          title="حفظ المنصة كملف HTML على جهازك"
+          class="flex items-center gap-1 bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-amber-300 transition"
+        >
+          <span>📥</span>
+          <span class="hidden sm:inline">حفظ المنصة</span>
+        </button>
+
+        <button
+          id="openProfileModalBtn"
+          type="button"
+          class="flex items-center gap-1.5 bg-cardelevated hover:bg-zinc-800 border border-borderdark px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-100 transition"
+        >
+          <span id="headerProfileAvatar" class="w-6 h-6 rounded-full bg-amber-400 text-zinc-950 font-extrabold flex items-center justify-center text-xs">
+            م
+          </span>
+          <span id="headerProfileName" class="max-w-[85px] sm:max-w-[130px] truncate">متمرن ١</span>
+          <span class="text-slate-400 text-[10px]">▼</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs (4 Tabs) -->
+    <div class="max-w-3xl mx-auto px-4 pb-2.5">
+      <div class="grid grid-cols-4 gap-1 sm:gap-1.5 bg-cardbg p-1 rounded-xl border border-borderdark">
+        <button
+          id="navWorkoutTab"
+          type="button"
+          onclick="switchMainView('workout')"
+          class="py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-sm font-extrabold transition flex items-center justify-center gap-1 bg-amber-400 text-zinc-950 shadow"
+        >
+          <span>⚡</span>
+          <span>التمرين</span>
+        </button>
+        <button
+          id="navBodyWeightTab"
+          type="button"
+          onclick="switchMainView('bodyweight')"
+          class="py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1 text-slate-300 hover:text-white hover:bg-cardelevated"
+        >
+          <span>⚖️</span>
+          <span>الوزن</span>
+        </button>
+        <button
+          id="navCaloriesTab"
+          type="button"
+          onclick="switchMainView('calories')"
+          class="py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1 text-slate-300 hover:text-white hover:bg-cardelevated"
+        >
+          <span>🔥</span>
+          <span>السعرات</span>
+        </button>
+        <button
+          id="navProgressTab"
+          type="button"
+          onclick="switchMainView('progress')"
+          class="py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1 text-slate-300 hover:text-white hover:bg-cardelevated"
+        >
+          <span>📈</span>
+          <span>التطور</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Feedback Banner -->
+  <div id="toastBanner" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] w-fit">
+    <div id="toastContent" class="bg-cardelevated border border-amber-400/50 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2">
+      <span>✅</span>
+      <span id="toastMessage">تم الحفظ</span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-4 pb-44">
+    <!-- ==================== VIEW 1: WORKOUT LOGGING ==================== -->
+    <section id="workoutView" class="space-y-4">
+      <!-- 4-Day Split Selector -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-400">اختر يوم التمرين (الجدول الرباعي):</span>
+          <button
+            type="button"
+            onclick="openAddExerciseModal()"
+            class="text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 px-3 py-1.5 rounded-xl transition flex items-center gap-1"
+          >
+            <span>+</span>
+            <span>إضافة تمرين لليوم</span>
+          </button>
+        </div>
+
+        <div id="dayTabsContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <!-- Day buttons rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Session Summary Strip -->
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="currentDayTitle" class="text-base sm:text-lg font-extrabold text-white">اليوم الأول: بنج وظهر</h2>
+            <span id="completedSetsBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+              0 / 0 مجموعة مكتملة
+            </span>
+          </div>
+          <p id="sessionStatsText" class="text-xs text-slate-400 mt-0.5">إجمالي الحمل المسجل: 0 كجم • جاهز للتمرين</p>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button
+            type="button"
+            onclick="resetCurrentSessionInputs()"
+            class="px-3 py-2 rounded-xl bg-cardelevated hover:bg-zinc-800 border border-borderdark text-xs font-bold text-slate-300 transition"
+          >
+            تفريغ الحقول
+          </button>
+          <button
+            type="button"
+            onclick="saveWorkoutSession()"
+            class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-zinc-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-400/20 transition flex items-center justify-center gap-1.5"
+          >
+            <span>💾</span>
+            <span>حفظ الجلسة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Exercises Cards List -->
+      <div id="exercisesList" class="space-y-3.5">
+        <!-- Exercise cards rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: BODY WEIGHT TRACKER ==================== -->
+    <section id="bodyWeightView" class="hidden space-y-4">
+      <!-- Top Metrics Cards: Start, Current, Change -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-slate-400 font-semibold">الوزن الابتدائي</div>
+          <div id="bwStartMetric" class="text-lg sm:text-2xl font-extrabold text-slate-200 mt-0.5">--</div>
+          <div class="text-[10px] text-slate-500">كجم</div>
+        </div>
+        <div class="bg-cardbg border border-amber-400/40 rounded-2xl p-3 text-center shadow-sm">
+          <div class="text-[11px] text-amber-300 font-bold">الوزن الحالي</div>
+          <div id="bwCurrentMetric" class="text-lg sm:text-2xl font-extrabold text-amber-400 mt-0.5">--</div>
+          <div class="text-[10px] text-slate-400">كجم</div>
+        </div>
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-slate-400 font-semibold">مقدار التغير</div>
+          <div id="bwChangeMetric" class="text-lg sm:text-2xl font-extrabold text-slate-300 mt-0.5">0.0</div>
+          <div class="text-[10px] text-slate-500">كجم</div>
+        </div>
+      </div>
+
+      <!-- Log New Body Weight Form -->
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-white">تسجيل وزن الجسم الجديد</h2>
+          <p class="text-xs text-slate-400">يفضل قياس الوزن صباحاً بعد الاستيقاظ لضمان دقة المتابعة</p>
+        </div>
+
+        <form onsubmit="handleAddBodyWeight(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">الوزن (كجم)</label>
+            <input
+              id="bwWeightInput"
+              type="number"
+              step="0.1"
+              min="25"
+              max="300"
+              placeholder="مثال: 78.5"
+              required
+              class="w-full bg-cardelevated border border-borderdark rounded-xl px-3 py-2.5 text-sm font-extrabold text-amber-300 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">التاريخ</label>
+            <input
+              id="bwDateInput"
+              type="date"
+              required
+              class="w-full bg-cardelevated border border-borderdark rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-zinc-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-400/20 transition"
+          >
+            + حفظ الوزن
+          </button>
+        </form>
+      </div>
+
+      <!-- Body Weight SVG Trend Chart -->
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">منحنى تطور وزن الجسم</h3>
+            <p class="text-xs text-slate-400">عرض بصري لتغيرات وزنك بمرور الوقت</p>
+          </div>
+          <span id="bwChartCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cardelevated text-amber-300 border border-borderdark">
+            0 قياس
+          </span>
+        </div>
+        <div id="bwChartContainer" class="w-full bg-obsidian/80 border border-borderdark rounded-xl p-3">
+          <!-- Responsive SVG Chart injected here -->
+        </div>
+      </div>
+
+      <!-- Body Weight Chronological History -->
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-4 space-y-3">
+        <h3 class="text-sm sm:text-base font-extrabold text-white">سجل قياسات الوزن</h3>
+        <div id="bwHistoryList" class="space-y-2">
+          <!-- Body weight entries rendered here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: CALORIES & MACROS CALCULATOR ==================== -->
+    <section id="caloriesView" class="hidden space-y-4">
+      <!-- Calculator Input Form -->
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-4 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">حاسبة السعرات الحرارية والماكروز</h2>
+            <p class="text-xs text-slate-400">احسب احتياجك اليومي بدقة حسب هدفك (تضخيم، تنشيف، أو ثبات)</p>
+          </div>
+          <button
+            type="button"
+            onclick="syncWeightToCalories()"
+            class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-amber-300 transition shrink-0"
+            title="جلب آخر وزن جسم مسجل"
+          >
+            ⚖️ سحب وزني الحالي
+          </button>
+        </div>
+
+        <form onsubmit="handleCalculateCalories(event)" class="space-y-3.5">
+          <!-- Gender Selection -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">النوع</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="calGender" value="male" class="peer hidden" checked />
+                <div class="py-2.5 px-3 rounded-xl border border-borderdark bg-cardelevated peer-checked:border-amber-400 peer-checked:bg-amber-400/15 peer-checked:text-amber-300 text-center text-xs sm:text-sm font-extrabold text-slate-300 transition">
+                  👨 ذكر
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="calGender" value="female" class="peer hidden" />
+                <div class="py-2.5 px-3 rounded-xl border border-borderdark bg-cardelevated peer-checked:border-amber-400 peer-checked:bg-amber-400/15 peer-checked:text-amber-300 text-center text-xs sm:text-sm font-extrabold text-slate-300 transition">
+                  👩 أنثى
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Age, Weight, Height -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">العمر (سنة)</label>
+              <input
+                id="calAgeInput"
+                type="number"
+                min="14"
+                max="90"
+                value="24"
+                required
+                class="w-full bg-cardelevated border border-borderdark rounded-xl px-3 py-2.5 text-sm font-extrabold text-white text-center focus:outline-none focus:border-amber-400"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">الوزن (كجم)</label>
+              <input
+                id="calWeightInput"
+                type="number"
+                step="0.1"
+                min="30"
+                max="250"
+                value="75"
+                required
+                class="w-full bg-cardelevated border border-borderdark rounded-xl px-3 py-2.5 text-sm font-extrabold text-amber-300 text-center focus:outline-none focus:border-amber-400"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">الطول (سم)</label>
+              <input
+                id="calHeightInput"
+                type="number"
+                min="120"
+                max="230"
+                value="175"
+                required
+                class="w-full bg-cardelevated border border-borderdark rounded-xl px-3 py-2.5 text-sm font-extrabold text-white text-center focus:outline-none focus:border-amber-400"
+              />
+            </div>
+          </div>
+
+          <!-- Activity Level -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">مستوى النشاط الأسبوعي</label>
+            <select
+              id="calActivitySelect"
+              class="w-full bg-cardelevated border border-borderdark rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400"
+            >
+              <option value="1.2">خامل (بدون تمرين / عمل مكتبي)</option>
+              <option value="1.375">نشاط خفيف (تمرين 1 - 3 أيام في الأسبوع)</option>
+              <option value="1.55" selected>نشاط متوسط (تمرين 4 - 5 أيام في الأسبوع)</option>
+              <option value="1.725">نشاط عالي (تمرين قوي 6 - 7 أيام في الأسبوع)</option>
+              <option value="1.9">نشاط شاق جداً (تمرين مرتين يومياً أو عمل بدني)</option>
+            </select>
+          </div>
+
+          <!-- Fitness Goal -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">الهدف الحالي</label>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="calGoal" value="cut" class="peer hidden" />
+                <div class="p-2.5 rounded-xl border border-borderdark bg-cardelevated peer-checked:border-amber-400 peer-checked:bg-amber-400/15 text-center transition">
+                  <div class="text-xs sm:text-sm font-extrabold text-white">🔥 تنشيف</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">-450 سعرة</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="calGoal" value="maintain" class="peer hidden" />
+                <div class="p-2.5 rounded-xl border border-borderdark bg-cardelevated peer-checked:border-amber-400 peer-checked:bg-amber-400/15 text-center transition">
+                  <div class="text-xs sm:text-sm font-extrabold text-white">⚖️ ثبات</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">نفس السعرات</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="calGoal" value="bulk" class="peer hidden" checked />
+                <div class="p-2.5 rounded-xl border border-borderdark bg-cardelevated peer-checked:border-amber-400 peer-checked:bg-amber-400/15 text-center transition">
+                  <div class="text-xs sm:text-sm font-extrabold text-white">💪 تضخيم</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">+400 سعرة</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-zinc-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-400/20 transition"
+          >
+            🔥 احسب السعرات واحفظ النتيجة
+          </button>
+        </form>
+      </div>
+
+      <!-- Results Card -->
+      <div id="caloriesResultCard" class="bg-cardbg border border-amber-400/40 rounded-2xl p-4 space-y-4 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderdark pb-3">
+          <div>
+            <span id="calGoalBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+              هدف التضخيم العضلي
+            </span>
+            <h3 class="text-sm sm:text-base font-extrabold text-white mt-1.5">السعرات اليومية المستهدفة</h3>
+          </div>
+          <div class="text-left">
+            <div id="calTargetTotal" class="text-2xl sm:text-3xl font-black text-amber-400">2,850</div>
+            <div class="text-[11px] text-slate-400 font-bold">سعرة حرارية / يوم</div>
+          </div>
+        </div>
+
+        <!-- BMR & TDEE Sub-metrics -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-obsidian/80 border border-borderdark rounded-xl p-2.5 text-center">
+            <div class="text-[11px] text-slate-400">معدل الحرق الأساسي (BMR)</div>
+            <div id="calBmrValue" class="text-sm sm:text-base font-extrabold text-slate-200 mt-0.5">1,750 سعرة</div>
+          </div>
+          <div class="bg-obsidian/80 border border-borderdark rounded-xl p-2.5 text-center">
+            <div class="text-[11px] text-slate-400">سعرات الثبات اليومية (TDEE)</div>
+            <div id="calTdeeValue" class="text-sm sm:text-base font-extrabold text-slate-200 mt-0.5">2,450 سعرة</div>
+          </div>
+        </div>
+
+        <!-- Daily Macros Breakdown -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-slate-300">توزيع العناصر الغذائية (الماكروز اليومية):</h4>
+            <span id="calWaterTip" class="text-[11px] font-bold text-sky-400">💧 المياه: 3.0 لتر/يوم</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <!-- Protein -->
+            <div class="bg-obsidian/90 border border-emerald-500/30 rounded-xl p-3 text-center">
+              <div class="text-[11px] font-bold text-emerald-400">🥩 البروتين</div>
+              <div id="macroProteinGrams" class="text-lg sm:text-xl font-black text-white mt-0.5">150 جم</div>
+              <div id="macroProteinPct" class="text-[10px] text-slate-400 mt-0.5">600 سعرة</div>
+            </div>
+
+            <!-- Carbs -->
+            <div class="bg-obsidian/90 border border-amber-400/30 rounded-xl p-3 text-center">
+              <div class="text-[11px] font-bold text-amber-300">🍚 الكربوهيدرات</div>
+              <div id="macroCarbsGrams" class="text-lg sm:text-xl font-black text-white mt-0.5">380 جم</div>
+              <div id="macroCarbsPct" class="text-[10px] text-slate-400 mt-0.5">1520 سعرة</div>
+            </div>
+
+            <!-- Fats -->
+            <div class="bg-obsidian/90 border border-sky-400/30 rounded-xl p-3 text-center">
+              <div class="text-[11px] font-bold text-sky-300">🥑 الدهون الصحية</div>
+              <div id="macroFatsGrams" class="text-lg sm:text-xl font-black text-white mt-0.5">80 جم</div>
+              <div id="macroFatsPct" class="text-[10px] text-slate-400 mt-0.5">720 سعرة</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Protein Intake Tracker Card -->
+      <div class="bg-cardbg border border-emerald-500/40 rounded-2xl p-4 space-y-3.5 shadow-md">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
+              <span>🥩</span>
+              <span>متابعة البروتين اليومي</span>
+            </h3>
+            <p class="text-xs text-slate-400">سجّل وجباتك الغنية بالبروتين على مدار اليوم عشان تقفل احتياجك</p>
+          </div>
+          <div class="text-left shrink-0">
+            <div class="text-sm sm:text-base font-black text-emerald-400">
+              <span id="proteinConsumedToday">0</span> / <span id="proteinTargetToday">150</span> جم
+            </div>
+            <div id="proteinRemainingText" class="text-[11px] font-bold text-slate-400">متبقي: 150 جم</div>
+          </div>
+        </div>
+
+        <!-- Protein Progress Bar -->
+        <div class="w-full h-3 bg-obsidian rounded-full overflow-hidden border border-borderdark">
+          <div id="proteinProgressBar" class="h-full bg-emerald-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+
+        <!-- Quick Protein Meal Presets -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-400">إضافة سريعة لأشهر مصادر البروتين:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button
+              type="button"
+              onclick="quickAddProtein('صدر فراخ (150 جم)', 45)"
+              class="p-2 rounded-xl bg-obsidian hover:bg-emerald-500/15 border border-borderdark hover:border-emerald-400/50 text-right transition"
+            >
+              <div class="text-xs font-extrabold text-white">🍗 صدر فراخ</div>
+              <div class="text-[11px] font-bold text-emerald-400">+45 جم بروتين</div>
+            </button>
+            <button
+              type="button"
+              onclick="quickAddProtein('سكوب واي بروتين', 25)"
+              class="p-2 rounded-xl bg-obsidian hover:bg-emerald-500/15 border border-borderdark hover:border-emerald-400/50 text-right transition"
+            >
+              <div class="text-xs font-extrabold text-white">🥤 واي بروتين</div>
+              <div class="text-[11px] font-bold text-emerald-400">+25 جم بروتين</div>
+            </button>
+            <button
+              type="button"
+              onclick="quickAddProtein('3 بيضات كاملة', 18)"
+              class="p-2 rounded-xl bg-obsidian hover:bg-emerald-500/15 border border-borderdark hover:border-emerald-400/50 text-right transition"
+            >
+              <div class="text-xs font-extrabold text-white">🥚 3 بيضات</div>
+              <div class="text-[11px] font-bold text-emerald-400">+18 جم بروتين</div>
+            </button>
+            <button
+              type="button"
+              onclick="quickAddProtein('علبة تونة / جبنة قريش', 24)"
+              class="p-2 rounded-xl bg-obsidian hover:bg-emerald-500/15 border border-borderdark hover:border-emerald-400/50 text-right transition"
+            >
+              <div class="text-xs font-extrabold text-white">🐟 تونة / قريش</div>
+              <div class="text-[11px] font-bold text-emerald-400">+24 جم بروتين</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Protein Meal Entry Form -->
+        <form onsubmit="handleAddCustomProtein(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <input
+            id="proteinMealNameInput"
+            type="text"
+            placeholder="اسم الوجبة (مثال: لحمة / سمك)"
+            required
+            class="bg-cardelevated border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+          />
+          <input
+            id="proteinGramsInput"
+            type="number"
+            min="1"
+            max="200"
+            placeholder="كمية البروتين (جرام)"
+            required
+            class="bg-cardelevated border border-borderdark rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold text-emerald-300 placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+          />
+          <button
+            type="submit"
+            class="py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 text-xs sm:text-sm font-extrabold transition"
+          >
+            + إضافة بروتين
+          </button>
+        </form>
+
+        <!-- Today's Protein Log List -->
+        <div class="pt-2 border-t border-borderdark space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-300">سجل بروتين اليوم:</span>
+            <button
+              type="button"
+              onclick="resetTodayProteinLog()"
+              class="text-[11px] font-bold text-rose-400 hover:text-rose-300 transition"
+            >
+              تصفير اليوم
+            </button>
+          </div>
+          <div id="todayProteinLogList" class="space-y-1.5">
+            <!-- Logged protein items rendered here -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: WORKOUT PROGRESS & HISTORY ==================== -->
+    <section id="progressView" class="hidden space-y-5">
+      <!-- Quick Overview Metrics -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-3 text-center">
+          <div id="metricTotalSessions" class="text-xl sm:text-2xl font-extrabold text-amber-400">0</div>
+          <div class="text-[11px] text-slate-400 font-semibold mt-0.5">جلسات محفوظة</div>
+        </div>
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-3 text-center">
+          <div id="metricCompletedSets" class="text-xl sm:text-2xl font-extrabold text-emerald-400">0</div>
+          <div class="text-[11px] text-slate-400 font-semibold mt-0.5">مجموعات منفذة</div>
+        </div>
+        <div class="bg-cardbg border border-borderdark rounded-2xl p-3 text-center">
+          <div id="metricTotalVolume" class="text-lg sm:text-xl font-extrabold text-sky-400">0</div>
+          <div class="text-[11px] text-slate-400 font-semibold mt-0.5">إجمالي حجم (كجم)</div>
+        </div>
+      </div>
+
+      <!-- Exercise Progression Tracker -->
+      <div class="bg-cardbg border border-borderdark rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">تطور الأوزان حسب التمرين</h3>
+            <p class="text-xs text-slate-400">شوف أعلى وزن أو آخر أداء سجّلته في كل تمرين</p>
+          </div>
+          <select
+            id="progressExerciseSelect"
+            onchange="renderExerciseProgression()"
+            class="bg-cardelevated border border-borderdark text-slate-100 text-xs sm:text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-amber-400"
+          ></select>
+        </div>
+        <div id="exerciseProgressionCard" class="bg-obsidian/80 border border-borderdark rounded-xl p-3.5">
+          <!-- Progression details rendered here -->
+        </div>
+      </div>
+
+      <!-- Sessions History Filter & Actions -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-extrabold text-white">سجل الجلسات السابقة</h3>
+          <div class="flex items-center gap-2">
+            <select
+              id="historyDayFilter"
+              onchange="renderHistoryList()"
+              class="bg-cardbg border border-borderdark text-slate-200 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-amber-400"
+            >
+              <option value="all">كل الأيام</option>
+              <option value="day1">اليوم الأول: بنج وظهر</option>
+              <option value="day2">اليوم الثاني: كتف وترابييس</option>
+              <option value="day3">اليوم الثالث: دراع</option>
+              <option value="day4">اليوم الرابع: رجل</option>
+            </select>
+            <button
+              type="button"
+              onclick="exportUserData()"
+              class="bg-cardbg hover:bg-cardelevated border border-borderdark text-slate-200 text-xs font-bold rounded-xl px-3 py-2 transition"
+              title="نسخ البيانات كـ JSON"
+            >
+              تصدير
+            </button>
+            <button
+              type="button"
+              onclick="openClearHistoryModal()"
+              class="bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold rounded-xl px-3 py-2 transition"
+            >
+              مسح السجل
+            </button>
+          </div>
+        </div>
+
+        <div id="historyListContainer" class="space-y-3">
+          <!-- History sessions rendered dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== STICKY SMART REST TIMER BAR ==================== -->
+  <div id="restTimerBar" class="fixed bottom-0 inset-x-0 z-40 bg-cardbg/95 backdrop-blur-md border-t border-amber-400/40 shadow-2xl">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 space-y-2">
+      <!-- Progress Bar -->
+      <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden">
+        <div id="timerProgressBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Timer Display & Status -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-400 text-base shrink-0">
+            ⏱️
+          </div>
+          <div>
+            <div class="flex items-baseline gap-2">
+              <span id="timerDisplay" class="text-xl sm:text-2xl font-black tracking-wider text-amber-400 font-mono">01:00</span>
+              <span id="timerStatusLabel" class="text-[11px] font-bold text-slate-400">مؤقت الراحة جاهز</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timer Playback Controls: Start/Pause, +15s, Reset -->
+        <div class="flex items-center gap-1.5">
+          <button
+            id="timerToggleBtn"
+            type="button"
+            onclick="toggleRestTimer()"
+            class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-extrabold transition flex items-center gap-1"
+          >
+            <span>▶</span>
+            <span>ابدأ</span>
+          </button>
+          <button
+            type="button"
+            onclick="addRestSeconds(15)"
+            class="px-2.5 py-1.5 rounded-xl bg-cardelevated hover:bg-zinc-800 border border-borderdark text-amber-300 text-xs font-extrabold transition"
+            title="زيادة 15 ثانية"
+          >
+            +15ث
+          </button>
+          <button
+            type="button"
+            onclick="resetRestTimer()"
+            class="px-2.5 py-1.5 rounded-xl bg-cardelevated hover:bg-zinc-800 border border-borderdark text-slate-300 text-xs font-bold transition"
+            title="تصفير المؤقت"
+          >
+            تصفير
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Duration Presets -->
+      <div class="grid grid-cols-4 gap-1.5">
+        <button
+          type="button"
+          onclick="startRestTimer(30)"
+          class="py-1.5 rounded-lg bg-obsidian hover:bg-amber-400/15 border border-borderdark hover:border-amber-400/50 text-[11px] sm:text-xs font-extrabold text-slate-200 transition"
+        >
+          30 ثانية
+        </button>
+        <button
+          type="button"
+          onclick="startRestTimer(60)"
+          class="py-1.5 rounded-lg bg-obsidian hover:bg-amber-400/15 border border-borderdark hover:border-amber-400/50 text-[11px] sm:text-xs font-extrabold text-slate-200 transition"
+        >
+          60 ثانية
+        </button>
+        <button
+          type="button"
+          onclick="startRestTimer(90)"
+          class="py-1.5 rounded-lg bg-obsidian hover:bg-amber-400/15 border border-borderdark hover:border-amber-400/50 text-[11px] sm:text-xs font-extrabold text-slate-200 transition"
+        >
+          90 ثانية
+        </button>
+        <button
+          type="button"
+          onclick="startRestTimer(120)"
+          class="py-1.5 rounded-lg bg-obsidian hover:bg-amber-400/15 border border-borderdark hover:border-amber-400/50 text-[11px] sm:text-xs font-extrabold text-slate-200 transition"
+        >
+          120 ثانية
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: PROFILE SWITCHER & CREATE ==================== -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-borderdark rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">حسابات المتدربين</h3>
+          <p class="text-xs text-slate-400">كل حساب ليه جدوله وسجل أوزانه ووزن جسمه المستقل</p>
+        </div>
+        <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-lg bg-cardelevated text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+
+      <div id="profilesList" class="space-y-2 max-h-52 overflow-y-auto">
+        <!-- Profile items -->
+      </div>
+
+      <form id="createProfileForm" onsubmit="handleCreateProfile(event)" class="pt-2 border-t border-borderdark space-y-2.5">
+        <label class="block text-xs font-bold text-slate-300">إضافة متدرب جديد</label>
+        <div class="flex gap-2">
+          <input
+            id="newProfileNameInput"
+            type="text"
+            maxlength="24"
+            placeholder="مثال: كابتن كريم / أحمد"
+            class="flex-1 bg-cardelevated border border-borderdark rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+            required
+          />
+          <button
+            type="submit"
+            class="bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl transition shrink-0"
+          >
+            إضافة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD CUSTOM EXERCISE ==================== -->
+  <div id="addExerciseModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-borderdark rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">إضافة تمرين جديد لليوم</h3>
+          <p id="addExerciseDayLabel" class="text-xs text-amber-400 font-semibold"></p>
+        </div>
+        <button type="button" onclick="closeAddExerciseModal()" class="w-8 h-8 rounded-lg bg-cardelevated text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+
+      <form onsubmit="handleAddExercise(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">اسم التمرين</label>
+          <input
+            id="customExerciseName"
+            type="text"
+            placeholder="مثال: تجميع كابل / رفرفة أمامي"
+            class="w-full bg-cardelevated border border-borderdark rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+            required
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">عدد المجموعات</label>
+            <input
+              id="customExerciseSets"
+              type="number"
+              min="1"
+              max="10"
+              value="3"
+              class="w-full bg-cardelevated border border-borderdark rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+              required
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">العدات المستهدفة</label>
+            <input
+              id="customExerciseReps"
+              type="number"
+              min="1"
+              max="50"
+              value="10"
+              class="w-full bg-cardelevated border border-borderdark rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeAddExerciseModal()"
+            class="px-4 py-2 rounded-xl bg-cardelevated text-slate-300 text-xs sm:text-sm font-bold"
+          >
+            إلغاء
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs sm:text-sm font-extrabold"
+          >
+            حفظ التمرين
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: CONFIRM CLEAR HISTORY ==================== -->
+  <div id="clearHistoryModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-borderdark rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="space-y-1.5">
+        <h3 class="text-base font-extrabold text-white">تأكيد مسح السجل</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          هل أنت متأكد إنك عايز تمسح كل الجلسات المحفوظة للحساب الحالي؟ الخطوة دي مش هينفع ترجع فيها.
+        </p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          onclick="closeClearHistoryModal()"
+          class="px-4 py-2 rounded-xl bg-cardelevated text-slate-200 text-xs font-bold"
+        >
+          إلغاء
+        </button>
+        <button
+          type="button"
+          onclick="confirmClearHistory()"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold"
+        >
+          نعم، امسح السجل
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: EXPORT DATA ==================== -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-borderdark rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">تصدير بيانات المتدرب</h3>
+        <button type="button" onclick="closeExportModal()" class="w-8 h-8 rounded-lg bg-cardelevated text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">انسخ النص التالي للاحتفاظ بنسخة احتياطية من تمارينك وسجلاتك ووزن جسمك:</p>
+      <textarea
+        id="exportTextarea"
+        rows="7"
+        readonly
+        class="w-full bg-obsidian border border-borderdark rounded-xl p-3 text-[11px] font-mono text-amber-300 focus:outline-none"
+      ></textarea>
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          onclick="copyExportText()"
+          class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-extrabold"
+        >
+          نسخ البيانات
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * منصة متابعة التمرين - Workout, Rest Timer & Body Weight Tracker
+     * Storage: localStorage under key "workout_platform_v2"
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'workout_platform_v2';
+    const LEGACY_STORAGE_KEY = 'workout_platform_v1';
+
+    // Exact 4-day split requested by user
+    const DEFAULT_SPLIT_DAYS = [
+      {
+        id: 'day1',
+        shortName: 'اليوم ١',
+        muscleLabel: 'بنج وظهر',
+        fullTitle: 'اليوم الأول: بنج وظهر',
+        exercises: [
+          { id: 'ex_bench', name: 'بنج بريس مستوي (Bench Press)', defaultSets: 4, defaultReps: 10, defaultWeight: 60 },
+          { id: 'ex_incline', name: 'بنج عالي (Incline Press)', defaultSets: 3, defaultReps: 10, defaultWeight: 50 },
+          { id: 'ex_lat', name: 'سحب عالي / عقلة (Lat Pulldown / Pull-ups)', defaultSets: 4, defaultReps: 10, defaultWeight: 55 },
+          { id: 'ex_row', name: 'تجديف بار أو كيبل (Barbell / Cable Row)', defaultSets: 3, defaultReps: 12, defaultWeight: 50 }
+        ]
+      },
+      {
+        id: 'day2',
+        shortName: 'اليوم ٢',
+        muscleLabel: 'كتف وترابييس',
+        fullTitle: 'اليوم الثاني: كتف وترابييس',
+        exercises: [
+          { id: 'ex_ohp', name: 'ضغط كتف علوي (Overhead Shoulder Press)', defaultSets: 4, defaultReps: 10, defaultWeight: 35 },
+          { id: 'ex_lat_raise', name: 'رفرفة جانبي للكتف (Lateral Raises)', defaultSets: 4, defaultReps: 15, defaultWeight: 10 },
+          { id: 'ex_rear_delt', name: 'رفرفة خلفي للكتف (Rear Delt Fly)', defaultSets: 3, defaultReps: 15, defaultWeight: 10 },
+          { id: 'ex_shrugs', name: 'ترابييس (Shrugs)', defaultSets: 4, defaultReps: 12, defaultWeight: 60 }
+        ]
+      },
+      {
+        id: 'day3',
+        shortName: 'اليوم ٣',
+        muscleLabel: 'دراع',
+        fullTitle: 'اليوم الثالث: دراع',
+        exercises: [
+          { id: 'ex_curl', name: 'تبادل باي بار أو زجزاج (Barbell / EZ Curl)', defaultSets: 3, defaultReps: 12, defaultWeight: 25 },
+          { id: 'ex_hammer', name: 'هامبر كيرل (Hammer Curl)', defaultSets: 3, defaultReps: 12, defaultWeight: 12.5 },
+          { id: 'ex_pushdown', name: 'تراي كيبل لأسفل (Tricep Pushdown)', defaultSets: 3, defaultReps: 12, defaultWeight: 25 },
+          { id: 'ex_oh_tri', name: 'تراي خلف الرأس (Overhead Tricep Extension)', defaultSets: 3, defaultReps: 12, defaultWeight: 20 }
+        ]
+      },
+      {
+        id: 'day4',
+        shortName: 'اليوم ٤',
+        muscleLabel: 'رجل',
+        fullTitle: 'اليوم الرابع: رجل',
+        exercises: [
+          { id: 'ex_leg_press', name: 'دفع رجل (Leg Press)', defaultSets: 4, defaultReps: 12, defaultWeight: 100 },
+          { id: 'ex_squat', name: 'سكوات / هاك سكوات (Squats / Hack Squat)', defaultSets: 4, defaultReps: 10, defaultWeight: 70 },
+          { id: 'ex_leg_ext', name: 'رفرفة أمامي رجل (Leg Extension)', defaultSets: 3, defaultReps: 15, defaultWeight: 40 },
+          { id: 'ex_leg_curl', name: 'أمامي/خلفي رجل - كيرل (Leg Curl)', defaultSets: 3, defaultReps: 12, defaultWeight: 35 }
+        ]
+      }
+    ];
+
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getOffsetDateString(daysOffset) {
+      const d = new Date(Date.now() + daysOffset * 86400000);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    /**
+     * Create a fresh profile data object with default split, sample history & starter body weight log
+     */
+    function createInitialProfile(id, name, seedSampleData = false) {
+      const splitDays = JSON.parse(JSON.stringify(DEFAULT_SPLIT_DAYS));
+      const history = [];
+      const bodyWeights = [];
+
+      if (seedSampleData) {
+        const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString();
+        history.push({
+          id: 'sess_' + Date.now() + '_1',
+          dayId: 'day1',
+          dayTitle: 'اليوم الأول: بنج وظهر',
+          date: twoDaysAgo,
+          totalVolume: 8900,
+          completedSets: 14,
+          exercises: [
+            {
+              exerciseId: 'ex_bench',
+              exerciseName: 'بنج بريس مستوي (Bench Press)',
+              sets: [
+                { weight: 60, reps: 10, completed: true },
+                { weight: 65, reps: 9, completed: true },
+                { weight: 65, reps: 8, completed: true },
+                { weight: 60, reps: 10, completed: true }
+              ]
+            },
+            {
+              exerciseId: 'ex_lat',
+              exerciseName: 'سحب عالي / عقلة (Lat Pulldown / Pull-ups)',
+              sets: [
+                { weight: 55, reps: 10, completed: true },
+                { weight: 60, reps: 10, completed: true },
+                { weight: 60, reps: 9, completed: true },
+                { weight: 55, reps: 10, completed: false }
+              ]
+            }
+          ]
+        });
+
+        bodyWeights.push(
+          { id: 'bw_1', date: getOffsetDateString(-14), weight: 74.0 },
+          { id: 'bw_2', date: getOffsetDateString(-7), weight: 74.8 },
+          { id: 'bw_3', date: getTodayDateString(), weight: 75.5 }
+        );
+      }
+
+      return {
+        id,
+        name,
+        splitDays,
+        history,
+        bodyWeights,
+        calorieSettings: {
+          gender: 'male',
+          age: 24,
+          weight: 75,
+          height: 175,
+          activity: 1.55,
+          goal: 'bulk'
+        },
+        proteinLogs: {}
+      };
+    }
+
+    let appState = {
+      activeProfileId: 'user_default',
+      selectedDayId: 'day1',
+      activeView: 'workout',
+      profiles: {},
+      drafts: {}
+    };
+
+    let toastTimeoutId = null;
+
+    // ==================== REST TIMER STATE ====================
+    let timerState = {
+      totalSeconds: 60,
+      remainingSeconds: 60,
+      isRunning: false,
+      intervalId: null
+    };
+
+    function formatTimeMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function playTimerChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [660, 880, 1100];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.26);
+        });
+      } catch (e) {
+        // Ignore audio errors if blocked by browser autoplay policy
+      }
+    }
+
+    function updateRestTimerUI() {
+      const displayEl = document.getElementById('timerDisplay');
+      const statusEl = document.getElementById('timerStatusLabel');
+      const toggleBtn = document.getElementById('timerToggleBtn');
+      const progressBar = document.getElementById('timerProgressBar');
+      const barContainer = document.getElementById('restTimerBar');
+
+      if (!displayEl) return;
+
+      displayEl.textContent = formatTimeMMSS(timerState.remainingSeconds);
+
+      const pct = timerState.totalSeconds > 0
+        ? Math.min(100, Math.max(0, (timerState.remainingSeconds / timerState.totalSeconds) * 100))
+        : 0;
+      progressBar.style.width = `${pct}%`;
+
+      if (timerState.isRunning) {
+        toggleBtn.innerHTML = '<span>⏸</span><span>إيقاف</span>';
+        statusEl.textContent = 'جاري عد وقت الراحة...';
+        statusEl.className = 'text-[11px] font-bold text-amber-300';
+        barContainer.classList.remove('timer-finished-pulse');
+      } else if (timerState.remainingSeconds === 0) {
+        toggleBtn.innerHTML = '<span>▶</span><span>إعادة</span>';
+        statusEl.textContent = 'انتهت الراحة! ادخل المجموعة';
+        statusEl.className = 'text-[11px] font-extrabold text-emerald-400';
+        barContainer.classList.add('timer-finished-pulse');
+      } else {
+        toggleBtn.innerHTML = '<span>▶</span><span>ابدأ</span>';
+        statusEl.textContent = 'مؤقت الراحة جاهز';
+        statusEl.className = 'text-[11px] font-bold text-slate-400';
+        barContainer.classList.remove('timer-finished-pulse');
+      }
+    }
+
+    function startRestTimer(seconds) {
+      if (timerState.intervalId) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+      }
+      if (typeof seconds === 'number' && seconds > 0) {
+        timerState.totalSeconds = seconds;
+        timerState.remainingSeconds = seconds;
+      } else if (timerState.remainingSeconds <= 0) {
+        timerState.remainingSeconds = timerState.totalSeconds || 60;
+      }
+
+      timerState.isRunning = true;
+      updateRestTimerUI();
+
+      timerState.intervalId = setInterval(() => {
+        if (timerState.remainingSeconds > 1) {
+          timerState.remainingSeconds -= 1;
+          updateRestTimerUI();
+        } else {
+          timerState.remainingSeconds = 0;
+          timerState.isRunning = false;
+          clearInterval(timerState.intervalId);
+          timerState.intervalId = null;
+          updateRestTimerUI();
+          playTimerChime();
+          showToast('⏱️ انتهى وقت الراحة! يلا المجموعة الجاية 💪');
+        }
+      }, 1000);
+    }
+
+    function toggleRestTimer() {
+      if (timerState.isRunning) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+        timerState.isRunning = false;
+        updateRestTimerUI();
+      } else {
+        startRestTimer(timerState.remainingSeconds > 0 ? undefined : (timerState.totalSeconds || 60));
+      }
+    }
+
+    function addRestSeconds(extraSeconds) {
+      timerState.remainingSeconds += extraSeconds;
+      if (timerState.remainingSeconds > timerState.totalSeconds) {
+        timerState.totalSeconds = timerState.remainingSeconds;
+      }
+      updateRestTimerUI();
+    }
+
+    function resetRestTimer() {
+      if (timerState.intervalId) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+      }
+      timerState.isRunning = false;
+      timerState.remainingSeconds = timerState.totalSeconds || 60;
+      updateRestTimerUI();
+    }
+
+    // ==================== PERSISTENCE ====================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.profiles && Object.keys(parsed.profiles).length > 0) {
+            Object.values(parsed.profiles).forEach(prof => {
+              if (!Array.isArray(prof.bodyWeights)) {
+                prof.bodyWeights = [];
+              }
+              if (!prof.calorieSettings) {
+                const latestBw = prof.bodyWeights.length > 0
+                  ? prof.bodyWeights[prof.bodyWeights.length - 1].weight
+                  : 75;
+                prof.calorieSettings = {
+                  gender: 'male',
+                  age: 24,
+                  weight: latestBw,
+                  height: 175,
+                  activity: 1.55,
+                  goal: 'bulk'
+                };
+              }
+              if (!prof.proteinLogs || typeof prof.proteinLogs !== 'object') {
+                prof.proteinLogs = {};
+              }
+            });
+            appState = {
+              activeProfileId: parsed.activeProfileId || Object.keys(parsed.profiles)[0],
+              selectedDayId: parsed.selectedDayId || 'day1',
+              activeView: parsed.activeView || 'workout',
+              profiles: parsed.profiles,
+              drafts: parsed.drafts || {}
+            };
+            if (!appState.profiles[appState.activeProfileId]) {
+              appState.activeProfileId = Object.keys(appState.profiles)[0];
+            }
+            saveState();
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Error loading state:', err);
+      }
+
+      const defaultId = 'user_default';
+      appState = {
+        activeProfileId: defaultId,
+        selectedDayId: 'day1',
+        activeView: 'workout',
+        profiles: {
+          [defaultId]: createInitialProfile(defaultId, 'متمرن ١', true)
+        },
+        drafts: {}
+      };
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Error saving state:', err);
+      }
+    }
+
+    function getActiveProfile() {
+      return appState.profiles[appState.activeProfileId];
+    }
+
+    function getCurrentDay() {
+      const profile = getActiveProfile();
+      return profile.splitDays.find(d => d.id === appState.selectedDayId) || profile.splitDays[0];
+    }
+
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toastBanner');
+      const content = document.getElementById('toastContent');
+      const msgEl = document.getElementById('toastMessage');
+
+      msgEl.textContent = message;
+      if (type === 'error') {
+        content.className = 'bg-rose-950 border border-rose-500 text-rose-100 px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2';
+      } else {
+        content.className = 'bg-cardelevated border border-amber-400/60 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2';
+      }
+
+      banner.classList.remove('hidden');
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchMainView(viewName) {
+      appState.activeView = viewName;
+      saveState();
+
+      const views = {
+        workout: { el: document.getElementById('workoutView'), tab: document.getElementById('navWorkoutTab') },
+        bodyweight: { el: document.getElementById('bodyWeightView'), tab: document.getElementById('navBodyWeightTab') },
+        calories: { el: document.getElementById('caloriesView'), tab: document.getElementById('navCaloriesTab') },
+        progress: { el: document.getElementById('progressView'), tab: document.getElementById('navProgressTab') }
+      };
+
+      const activeTabCls = 'py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-sm font-extrabold transition flex items-center justify-center gap-1 bg-amber-400 text-zinc-950 shadow';
+      const inactiveTabCls = 'py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1 text-slate-300 hover:text-white hover:bg-cardelevated';
+
+      Object.entries(views).forEach(([key, obj]) => {
+        if (key === viewName) {
+          obj.el.classList.remove('hidden');
+          obj.tab.className = activeTabCls;
+        } else {
+          obj.el.classList.add('hidden');
+          obj.tab.className = inactiveTabCls;
+        }
+      });
+
+      if (viewName === 'workout') renderWorkoutView();
+      if (viewName === 'bodyweight') renderBodyWeightView();
+      if (viewName === 'calories') renderCaloriesView();
+      if (viewName === 'progress') renderProgressView();
+    }
+
+    function selectDay(dayId) {
+      appState.selectedDayId = dayId;
+      saveState();
+      renderWorkoutView();
+    }
+
+    // ==================== WORKOUT VIEW RENDERING ====================
+    function renderHeaderProfile() {
+      const profile = getActiveProfile();
+      const firstChar = (profile.name || 'م').trim().charAt(0);
+      document.getElementById('headerProfileAvatar').textContent = firstChar;
+      document.getElementById('headerProfileName').textContent = profile.name;
+    }
+
+    function getLastSavedExercisePerformance(exerciseId, exerciseName) {
+      const profile = getActiveProfile();
+      for (const session of profile.history) {
+        const match = (session.exercises || []).find(
+          ex => ex.exerciseId === exerciseId || ex.exerciseName === exerciseName
+        );
+        if (match && Array.isArray(match.sets) && match.sets.length > 0) {
+          return {
+            date: session.date,
+            sets: match.sets
+          };
+        }
+      }
+      return null;
+    }
+
+    function ensureDraftSets(exercise) {
+      const profileId = getActiveProfile().id;
+      const dayId = appState.selectedDayId;
+
+      if (!appState.drafts[profileId]) appState.drafts[profileId] = {};
+      if (!appState.drafts[profileId][dayId]) appState.drafts[profileId][dayId] = {};
+
+      if (!appState.drafts[profileId][dayId][exercise.id]) {
+        const lastPerf = getLastSavedExercisePerformance(exercise.id, exercise.name);
+        const count = lastPerf ? lastPerf.sets.length : (exercise.defaultSets || 3);
+        const generatedSets = [];
+        for (let i = 0; i < count; i++) {
+          const prevSet = lastPerf?.sets[i];
+          generatedSets.push({
+            weight: prevSet ? prevSet.weight : (exercise.defaultWeight || 0),
+            reps: prevSet ? prevSet.reps : (exercise.defaultReps || 10),
+            completed: false
+          });
+        }
+        appState.drafts[profileId][dayId][exercise.id] = generatedSets;
+      }
+
+      return appState.drafts[profileId][dayId][exercise.id];
+    }
+
+    function renderWorkoutView() {
+      renderHeaderProfile();
+      const profile = getActiveProfile();
+      const currentDay = getCurrentDay();
+
+      // Render 4-Day Split Buttons
+      const dayTabsEl = document.getElementById('dayTabsContainer');
+      dayTabsEl.innerHTML = '';
+
+      profile.splitDays.forEach(day => {
+        const isActive = day.id === currentDay.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectDay(day.id);
+        btn.className = isActive
+          ? 'p-2.5 rounded-xl bg-amber-400 text-zinc-950 border border-amber-300 text-right shadow-md transition'
+          : 'p-2.5 rounded-xl bg-cardbg hover:bg-cardelevated text-slate-200 border border-borderdark text-right transition';
+
+        btn.innerHTML = `
+          <div class="text-[11px] font-bold ${isActive ? 'text-zinc-900' : 'text-amber-400'}">${escapeHtml(day.shortName)}</div>
+          <div class="text-xs sm:text-sm font-extrabold truncate mt-0.5">${escapeHtml(day.muscleLabel)}</div>
+        `;
+        dayTabsEl.appendChild(btn);
+      });
+
+      document.getElementById('currentDayTitle').textContent = currentDay.fullTitle;
+      renderExercisesList(currentDay);
+      updateSessionSummaryStrip();
+    }
+
+    function renderExercisesList(currentDay) {
+      const listEl = document.getElementById('exercisesList');
+      listEl.innerHTML = '';
+
+      if (!currentDay.exercises || currentDay.exercises.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-cardbg border border-borderdark rounded-2xl p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-300">لا توجد تمارين في هذا اليوم بعد</p>
+            <p class="text-xs text-slate-400">اضغط على "+ إضافة تمرين لليوم" لبدء بناء جدولك</p>
+          </div>
+        `;
+        return;
+      }
+
+      currentDay.exercises.forEach((exercise) => {
+        const sets = ensureDraftSets(exercise);
+        const lastPerf = getLastSavedExercisePerformance(exercise.id, exercise.name);
+
+        let lastPerfBadgeHtml = `<span class="text-[11px] text-slate-400">أول مرة تسجل التمرين ده</span>`;
+        if (lastPerf && lastPerf.sets.length > 0) {
+          const maxW = Math.max(...lastPerf.sets.map(s => Number(s.weight) || 0));
+          const summaryStr = lastPerf.sets.map(s => `${s.weight}×${s.reps}`).join(' | ');
+          lastPerfBadgeHtml = `
+            <span class="text-[11px] text-amber-300 font-bold">
+              آخر أداء (أعلى وزن ${maxW} كجم): <span class="text-slate-300 font-normal">${summaryStr}</span>
+            </span>
+          `;
+        }
+
+        const card = document.createElement('article');
+        card.className = 'bg-cardbg border border-borderdark rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-sm';
+
+        const setsRowsHtml = sets.map((s, setIdx) => {
+          const isDone = Boolean(s.completed);
+          return `
+            <div class="grid grid-cols-12 items-center gap-1.5 p-2 rounded-xl border transition ${
+              isDone
+                ? 'bg-emerald-950/35 border-emerald-500/40'
+                : 'bg-obsidian/80 border-borderdark'
+            }">
+              <!-- Set Number -->
+              <div class="col-span-1 text-center">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-extrabold ${
+                  isDone ? 'bg-emerald-500 text-zinc-950' : 'bg-cardelevated text-slate-300'
+                }">
+                  ${setIdx + 1}
+                </span>
+              </div>
+
+              <!-- Weight Input with +/- quick steppers -->
+              <div class="col-span-4 flex items-center gap-1">
+                <button
+                  type="button"
+                  onclick="stepSetValue('${exercise.id}', ${setIdx}, 'weight', -2.5)"
+                  class="w-7 h-8 rounded-lg bg-cardelevated hover:bg-zinc-800 border border-borderdark text-slate-300 font-bold text-sm shrink-0"
+                  title="-2.5 كجم"
+                >-</button>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  value="${s.weight}"
+                  onchange="updateSetInput('${exercise.id}', ${setIdx}, 'weight', this.value)"
+                  aria-label="الوزن بالكيلوجرام"
+                  class="w-full min-w-0 h-8 bg-cardelevated border border-borderdark rounded-lg text-center text-xs sm:text-sm font-extrabold text-amber-300 focus:outline-none focus:border-amber-400"
+                />
+                <button
+                  type="button"
+                  onclick="stepSetValue('${exercise.id}', ${setIdx}, 'weight', 2.5)"
+                  class="w-7 h-8 rounded-lg bg-cardelevated hover:bg-zinc-800 border border-borderdark text-amber-300 font-bold text-sm shrink-0"
+                  title="+2.5 كجم"
+                >+</button>
+              </div>
+
+              <!-- Reps Input with +/- quick steppers -->
+              <div class="col-span-4 flex items-center gap-1">
+                <button
+                  type="button"
+                  onclick="stepSetValue('${exercise.id}', ${setIdx}, 'reps', -1)"
+                  class="w-7 h-8 rounded-lg bg-cardelevated hover:bg-zinc-800 border border-borderdark text-slate-300 font-bold text-sm shrink-0"
+                  title="-1 عدة"
+                >-</button>
+                <input
+                  type="number"
+                  min="0"
+                  value="${s.reps}"
+                  onchange="updateSetInput('${exercise.id}', ${setIdx}, 'reps', this.value)"
+                  aria-label="عدد العدات"
+                  class="w-full min-w-0 h-8 bg-cardelevated border border-borderdark rounded-lg text-center text-xs sm:text-sm font-extrabold text-white focus:outline-none focus:border-amber-400"
+                />
+                <button
+                  type="button"
+                  onclick="stepSetValue('${exercise.id}', ${setIdx}, 'reps', 1)"
+                  class="w-7 h-8 rounded-lg bg-cardelevated hover:bg-zinc-800 border border-borderdark text-slate-200 font-bold text-sm shrink-0"
+                  title="+1 عدة"
+                >+</button>
+              </div>
+
+              <!-- Done Checkbox & Quick Rest Trigger -->
+              <div class="col-span-3 flex items-center justify-end gap-1">
+                <button
+                  type="button"
+                  onclick="startRestTimer(60)"
+                  class="h-8 px-2 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 text-[11px] font-bold transition"
+                  title="بدء راحة 60 ثانية"
+                >
+                  ⏱️
+                </button>
+                <button
+                  type="button"
+                  onclick="toggleSetCompleted('${exercise.id}', ${setIdx})"
+                  class="h-8 px-2.5 rounded-lg text-xs font-extrabold transition flex items-center justify-center ${
+                    isDone
+                      ? 'bg-emerald-500 text-zinc-950 shadow'
+                      : 'bg-cardelevated hover:bg-zinc-800 text-slate-300 border border-borderdark'
+                  }"
+                  title="تأكيد إتمام المجموعة"
+                >
+                  ${isDone ? '✓' : 'تم'}
+                </button>
+                ${sets.length > 1 ? `
+                  <button
+                    type="button"
+                    onclick="removeSetFromExercise('${exercise.id}', ${setIdx})"
+                    class="w-6 h-8 rounded-lg text-slate-500 hover:text-rose-400 text-xs font-bold"
+                    title="حذف المجموعة"
+                  >✕</button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-0.5">
+              <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(exercise.name)}</h3>
+              <div>${lastPerfBadgeHtml}</div>
+            </div>
+            <button
+              type="button"
+              onclick="removeExerciseFromDay('${exercise.id}')"
+              class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition shrink-0"
+              title="إزالة التمرين من الجدول"
+            >
+              حذف
+            </button>
+          </div>
+
+          <div class="grid grid-cols-12 text-[11px] font-bold text-slate-400 px-2">
+            <div class="col-span-1 text-center">#</div>
+            <div class="col-span-4 text-center">الوزن (كجم)</div>
+            <div class="col-span-4 text-center">العدات</div>
+            <div class="col-span-3 text-left pl-1">راحة / حالة</div>
+          </div>
+
+          <div class="space-y-2">
+            ${setsRowsHtml}
+          </div>
+
+          <div class="pt-1 flex items-center justify-between">
+            <button
+              type="button"
+              onclick="addSetToExercise('${exercise.id}')"
+              class="text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 px-3 py-1.5 rounded-xl transition"
+            >
+              + إضافة مجموعة
+            </button>
+            <span class="text-[11px] text-slate-400">${sets.length} مجموعات</span>
+          </div>
+        `;
+
+        listEl.appendChild(card);
+      });
+    }
+
+    function updateSessionSummaryStrip() {
+      const currentDay = getCurrentDay();
+      let totalSets = 0;
+      let completedSets = 0;
+      let totalVolume = 0;
+
+      (currentDay.exercises || []).forEach(ex => {
+        const sets = ensureDraftSets(ex);
+        sets.forEach(s => {
+          totalSets += 1;
+          if (s.completed) completedSets += 1;
+          totalVolume += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+        });
+      });
+
+      document.getElementById('completedSetsBadge').textContent = `${completedSets} / ${totalSets} مجموعة مكتملة`;
+      document.getElementById('sessionStatsText').textContent =
+        `إجمالي الحمل المسجل: ${totalVolume.toLocaleString('ar-EG')} كجم • علّم "تم" بعد كل مجموعة`;
+    }
+
+    // ==================== BODY WEIGHT TRACKER LOGIC ====================
+    function renderBodyWeightView() {
+      renderHeaderProfile();
+      const profile = getActiveProfile();
+      const dateInput = document.getElementById('bwDateInput');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = getTodayDateString();
+      }
+
+      const entries = [...(profile.bodyWeights || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const countBadge = document.getElementById('bwChartCountBadge');
+      if (countBadge) countBadge.textContent = `${entries.length} قياس`;
+
+      const startEl = document.getElementById('bwStartMetric');
+      const currentEl = document.getElementById('bwCurrentMetric');
+      const changeEl = document.getElementById('bwChangeMetric');
+
+      if (entries.length === 0) {
+        startEl.textContent = '--';
+        currentEl.textContent = '--';
+        changeEl.textContent = '0.0';
+        changeEl.className = 'text-lg sm:text-2xl font-extrabold text-slate-300 mt-0.5';
+      } else {
+        const startW = Number(entries[0].weight);
+        const currentW = Number(entries[entries.length - 1].weight);
+        const diff = +(currentW - startW).toFixed(1);
+
+        startEl.textContent = startW.toFixed(1);
+        currentEl.textContent = currentW.toFixed(1);
+
+        if (diff > 0) {
+          changeEl.textContent = `+${diff.toFixed(1)}`;
+          changeEl.className = 'text-lg sm:text-2xl font-extrabold text-emerald-400 mt-0.5';
+        } else if (diff < 0) {
+          changeEl.textContent = diff.toFixed(1);
+          changeEl.className = 'text-lg sm:text-2xl font-extrabold text-amber-400 mt-0.5';
+        } else {
+          changeEl.textContent = '0.0';
+          changeEl.className = 'text-lg sm:text-2xl font-extrabold text-slate-300 mt-0.5';
+        }
+      }
+
+      renderBodyWeightChart(entries);
+      renderBodyWeightHistoryList(entries);
+    }
+
+    function handleAddBodyWeight(event) {
+      event.preventDefault();
+      const weightInput = document.getElementById('bwWeightInput');
+      const dateInput = document.getElementById('bwDateInput');
+
+      const weightVal = parseFloat(weightInput.value);
+      const dateVal = dateInput.value || getTodayDateString();
+
+      if (Number.isNaN(weightVal) || weightVal < 20 || weightVal > 350) {
+        showToast('أدخل وزناً صحيحاً بالكيلوجرام', 'error');
+        return;
+      }
+
+      const profile = getActiveProfile();
+      if (!Array.isArray(profile.bodyWeights)) profile.bodyWeights = [];
+
+      const existingIdx = profile.bodyWeights.findIndex(item => item.date === dateVal);
+      if (existingIdx !== -1) {
+        profile.bodyWeights[existingIdx].weight = +weightVal.toFixed(1);
+      } else {
+        profile.bodyWeights.push({
+          id: 'bw_' + Date.now(),
+          date: dateVal,
+          weight: +weightVal.toFixed(1)
+        });
+      }
+
+      saveState();
+      weightInput.value = '';
+      renderBodyWeightView();
+      showToast(`تم تسجيل وزن الجسم (${weightVal.toFixed(1)} كجم) بنجاح`);
+    }
+
+    function deleteBodyWeightEntry(entryId) {
+      const profile = getActiveProfile();
+      profile.bodyWeights = (profile.bodyWeights || []).filter(item => item.id !== entryId);
+      saveState();
+      renderBodyWeightView();
+      showToast('تم حذف قياس الوزن');
+    }
+
+    // ==================== CALORIES & MACROS CALCULATOR LOGIC ====================
+    function renderCaloriesView() {
+      renderHeaderProfile();
+      const profile = getActiveProfile();
+      const settings = profile.calorieSettings || {
+        gender: 'male',
+        age: 24,
+        weight: 75,
+        height: 175,
+        activity: 1.55,
+        goal: 'bulk'
+      };
+
+      const genderRadio = document.querySelector(`input[name="calGender"][value="${settings.gender}"]`);
+      if (genderRadio) genderRadio.checked = true;
+
+      const goalRadio = document.querySelector(`input[name="calGoal"][value="${settings.goal}"]`);
+      if (goalRadio) goalRadio.checked = true;
+
+      document.getElementById('calAgeInput').value = settings.age;
+      document.getElementById('calWeightInput').value = settings.weight;
+      document.getElementById('calHeightInput').value = settings.height;
+      document.getElementById('calActivitySelect').value = String(settings.activity);
+
+      updateCaloriesCalculationUI(settings);
+    }
+
+    function syncWeightToCalories() {
+      const profile = getActiveProfile();
+      const entries = [...(profile.bodyWeights || [])].sort((a, b) => a.date.localeCompare(b.date));
+      if (entries.length === 0) {
+        showToast('لا يوجد وزن مسجل في تبويب الوزن بعد', 'error');
+        return;
+      }
+      const latestWeight = entries[entries.length - 1].weight;
+      document.getElementById('calWeightInput').value = latestWeight;
+      showToast(`تم سحب آخر وزن مسجل (${latestWeight} كجم)`);
+    }
+
+    function handleCalculateCalories(event) {
+      event.preventDefault();
+      const gender = document.querySelector('input[name="calGender"]:checked')?.value || 'male';
+      const goal = document.querySelector('input[name="calGoal"]:checked')?.value || 'bulk';
+      const age = Math.max(14, Math.min(90, parseInt(document.getElementById('calAgeInput').value, 10) || 24));
+      const weight = Math.max(30, Math.min(250, parseFloat(document.getElementById('calWeightInput').value) || 75));
+      const height = Math.max(120, Math.min(230, parseFloat(document.getElementById('calHeightInput').value) || 175));
+      const activity = parseFloat(document.getElementById('calActivitySelect').value) || 1.55;
+
+      const profile = getActiveProfile();
+      profile.calorieSettings = { gender, age, weight, height, activity, goal };
+      saveState();
+
+      updateCaloriesCalculationUI(profile.calorieSettings);
+      showToast('تم حساب السعرات والماكروز وحفظها لحسابك 🔥');
+    }
+
+    function updateCaloriesCalculationUI(settings) {
+      const { gender, age, weight, height, activity, goal } = settings;
+
+      // Mifflin-St Jeor Equation
+      const baseBmr = (10 * weight) + (6.25 * height) - (5 * age);
+      const bmr = Math.round(gender === 'male' ? baseBmr + 5 : baseBmr - 161);
+      const tdee = Math.round(bmr * activity);
+
+      let targetCalories = tdee;
+      let goalBadgeText = 'هدف ثبات الوزن (Maintenance)';
+      let proteinPerKg = 1.8;
+
+      if (goal === 'bulk') {
+        targetCalories = tdee + 400;
+        goalBadgeText = '💪 هدف التضخيم العضلي (+400 سعرة)';
+        proteinPerKg = 2.0;
+      } else if (goal === 'cut') {
+        targetCalories = Math.max(1200, tdee - 450);
+        goalBadgeText = '🔥 هدف التنشيف وحرق الدهون (-450 سعرة)';
+        proteinPerKg = 2.2;
+      }
+
+      const proteinGrams = Math.round(weight * proteinPerKg);
+      const fatCalories = Math.round(targetCalories * 0.25);
+      const fatGrams = Math.round(fatCalories / 9);
+      const remainingCalories = Math.max(0, targetCalories - (proteinGrams * 4) - (fatGrams * 9));
+      const carbsGrams = Math.round(remainingCalories / 4);
+      const carbsCalories = carbsGrams * 4;
+      const waterLiters = (weight * 0.035).toFixed(1);
+
+      document.getElementById('calGoalBadge').textContent = goalBadgeText;
+      document.getElementById('calTargetTotal').textContent = targetCalories.toLocaleString('ar-EG');
+      document.getElementById('calBmrValue').textContent = `${bmr.toLocaleString('ar-EG')} سعرة`;
+      document.getElementById('calTdeeValue').textContent = `${tdee.toLocaleString('ar-EG')} سعرة`;
+      document.getElementById('calWaterTip').textContent = `💧 المياه: ${waterLiters} لتر/يوم`;
+
+      document.getElementById('macroProteinGrams').textContent = `${proteinGrams} جم`;
+      document.getElementById('macroProteinPct').textContent = `${proteinGrams * 4} سعرة`;
+
+      document.getElementById('macroCarbsGrams').textContent = `${carbsGrams} جم`;
+      document.getElementById('macroCarbsPct').textContent = `${carbsCalories} سعرة`;
+
+      document.getElementById('macroFatsGrams').textContent = `${fatGrams} جم`;
+      document.getElementById('macroFatsPct').textContent = `${fatGrams * 9} سعرة`;
+
+      renderProteinTracker(proteinGrams);
+    }
+
+    // ==================== DAILY PROTEIN TRACKER LOGIC ====================
+    function getTodayProteinEntries() {
+      const profile = getActiveProfile();
+      if (!profile.proteinLogs) profile.proteinLogs = {};
+      const todayKey = getTodayDateString();
+      if (!Array.isArray(profile.proteinLogs[todayKey])) {
+        profile.proteinLogs[todayKey] = [];
+      }
+      return profile.proteinLogs[todayKey];
+    }
+
+    function renderProteinTracker(targetProteinGrams) {
+      const entries = getTodayProteinEntries();
+      const consumed = entries.reduce((sum, item) => sum + (Number(item.grams) || 0), 0);
+      const remaining = Math.max(0, targetProteinGrams - consumed);
+      const pct = targetProteinGrams > 0 ? Math.min(100, Math.round((consumed / targetProteinGrams) * 100)) : 0;
+
+      document.getElementById('proteinConsumedToday').textContent = consumed;
+      document.getElementById('proteinTargetToday').textContent = targetProteinGrams;
+      document.getElementById('proteinProgressBar').style.width = `${pct}%`;
+
+      const remEl = document.getElementById('proteinRemainingText');
+      if (consumed >= targetProteinGrams) {
+        remEl.textContent = `🎉 قفّلت احتياجك اليومي (+${consumed - targetProteinGrams} جم إضافي)`;
+        remEl.className = 'text-[11px] font-extrabold text-emerald-400';
+      } else {
+        remEl.textContent = `متبقي: ${remaining} جم (${pct}%)`;
+        remEl.className = 'text-[11px] font-bold text-slate-400';
+      }
+
+      const listEl = document.getElementById('todayProteinLogList');
+      listEl.innerHTML = '';
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-500 text-center py-2">لسه مسجلتش أي وجبة بروتين النهاردة.</p>`;
+        return;
+      }
+
+      [...entries].reverse().forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-obsidian/80 border border-borderdark';
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-bold text-white truncate">${escapeHtml(item.meal)}</span>
+            <span class="text-[10px] text-slate-500 shrink-0">${escapeHtml(item.time || '')}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-extrabold text-emerald-400">+${item.grams} جم</span>
+            <button
+              type="button"
+              onclick="deleteProteinEntry('${item.id}')"
+              class="text-xs text-slate-500 hover:text-rose-400 px-1.5 py-0.5 rounded hover:bg-rose-500/10 transition"
+              title="حذف"
+            >✕</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function quickAddProtein(mealName, grams) {
+      const entries = getTodayProteinEntries();
+      const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      entries.push({
+        id: 'prot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        meal: mealName,
+        grams: Number(grams),
+        time: nowTime
+      });
+      saveState();
+      updateCaloriesCalculationUI(getActiveProfile().calorieSettings);
+      showToast(`تمت إضافة ${grams} جم بروتين (${mealName})`);
+    }
+
+    function handleAddCustomProtein(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('proteinMealNameInput');
+      const gramsInput = document.getElementById('proteinGramsInput');
+      const mealName = nameInput.value.trim();
+      const grams = parseInt(gramsInput.value, 10);
+
+      if (!mealName || Number.isNaN(grams) || grams <= 0) {
+        showToast('أدخل اسم الوجبة وكمية البروتين بالجرام', 'error');
+        return;
+      }
+
+      quickAddProtein(mealName, grams);
+      nameInput.value = '';
+      gramsInput.value = '';
+    }
+
+    function deleteProteinEntry(entryId) {
+      const profile = getActiveProfile();
+      const todayKey = getTodayDateString();
+      if (!profile.proteinLogs?.[todayKey]) return;
+      profile.proteinLogs[todayKey] = profile.proteinLogs[todayKey].filter(item => item.id !== entryId);
+      saveState();
+      updateCaloriesCalculationUI(profile.calorieSettings);
+      showToast('تم حذف الوجبة من سجل البروتين');
+    }
+
+    function resetTodayProteinLog() {
+      const profile = getActiveProfile();
+      const todayKey = getTodayDateString();
+      if (profile.proteinLogs) {
+        profile.proteinLogs[todayKey] = [];
+      }
+      saveState();
+      updateCaloriesCalculationUI(profile.calorieSettings);
+      showToast('تم تصفير سجل بروتين اليوم');
+    }
+
+    function renderBodyWeightChart(sortedAsc) {
+      const container = document.getElementById('bwChartContainer');
+      if (!sortedAsc || sortedAsc.length === 0) {
+        container.innerHTML = `
+          <div class="py-8 text-center space-y-1">
+            <p class="text-xs sm:text-sm font-bold text-slate-300">لا توجد بيانات كافية للرسم البياني</p>
+            <p class="text-[11px] text-slate-400">سجّل وزنك من النموذج بالأعلى ليظهر منحنى التطور هنا</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Take up to last 12 entries so chart remains clean on mobile
+      const data = sortedAsc.slice(-12);
+      const weights = data.map(d => Number(d.weight));
+      const minW = Math.min(...weights);
+      const maxW = Math.max(...weights);
+      const padRange = maxW === minW ? 2 : (maxW - minW) * 0.25;
+      const yMin = minW - padRange;
+      const yMax = maxW + padRange;
+
+      const svgW = 600;
+      const svgH = 190;
+      const padLeft = 36;
+      const padRight = 36;
+      const padTop = 28;
+      const padBottom = 34;
+      const plotW = svgW - padLeft - padRight;
+      const plotH = svgH - padTop - padBottom;
+
+      const points = data.map((item, idx) => {
+        const x = data.length === 1
+          ? padLeft + plotW / 2
+          : padLeft + (idx / (data.length - 1)) * plotW;
+        const ratio = (Number(item.weight) - yMin) / (yMax - yMin);
+        const y = padTop + plotH - ratio * plotH;
+        return {
+          x: +x.toFixed(1),
+          y: +y.toFixed(1),
+          weight: Number(item.weight).toFixed(1),
+          shortDate: item.date.slice(5) // MM-DD
+        };
+      });
+
+      const polylinePoints = points.map(p => `${p.x},${p.y}`).join(' ');
+      const areaPoints = points.length > 1
+        ? `${points[0].x},${padTop + plotH} ${polylinePoints} ${points[points.length - 1].x},${padTop + plotH}`
+        : '';
+
+      const circlesAndLabels = points.map(p => `
+        <g>
+          <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#facc15" stroke="#09090b" stroke-width="2" />
+          <text x="${p.x}" y="${p.y - 11}" text-anchor="middle" fill="#fde047" font-size="12" font-weight="800" font-family="Cairo, sans-serif">
+            ${p.weight}
+          </text>
+          <text x="${p.x}" y="${svgH - 10}" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600" font-family="Cairo, sans-serif">
+            ${p.shortDate}
+          </text>
+        </g>
+      `).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto block select-none" role="img" aria-label="رسم بياني لتطور وزن الجسم">
+          <defs>
+            <linearGradient id="goldAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#facc15" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#facc15" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <!-- Horizontal subtle guide lines -->
+          <line x1="${padLeft}" y1="${padTop}" x2="${svgW - padRight}" y2="${padTop}" stroke="#2a2a35" stroke-dasharray="4 4" />
+          <line x1="${padLeft}" y1="${padTop + plotH / 2}" x2="${svgW - padRight}" y2="${padTop + plotH / 2}" stroke="#2a2a35" stroke-dasharray="4 4" />
+          <line x1="${padLeft}" y1="${padTop + plotH}" x2="${svgW - padRight}" y2="${padTop + plotH}" stroke="#2a2a35" />
+
+          ${points.length > 1 ? `<polygon points="${areaPoints}" fill="url(#goldAreaGrad)" />` : ''}
+          ${points.length > 1 ? `<polyline fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />` : ''}
+          ${circlesAndLabels}
+        </svg>
+      `;
+    }
+
+    function renderBodyWeightHistoryList(sortedAsc) {
+      const listEl = document.getElementById('bwHistoryList');
+      listEl.innerHTML = '';
+
+      if (!sortedAsc || sortedAsc.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">لم يتم تسجيل أي قياسات لوزن الجسم بعد.</p>`;
+        return;
+      }
+
+      // Display newest first
+      const newestFirst = [...sortedAsc].reverse();
+
+      newestFirst.forEach((entry, idx) => {
+        const prevEntry = newestFirst[idx + 1];
+        let diffBadge = `<span class="text-[11px] text-slate-500 font-semibold">بداية التسجيل</span>`;
+        if (prevEntry) {
+          const diff = +(Number(entry.weight) - Number(prevEntry.weight)).toFixed(1);
+          if (diff > 0) {
+            diffBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">+${diff.toFixed(1)} كجم</span>`;
+          } else if (diff < 0) {
+            diffBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300">${diff.toFixed(1)} كجم</span>`;
+          } else {
+            diffBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-slate-400">ثابت (0.0)</span>`;
+          }
+        }
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian/80 border border-borderdark';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="text-sm sm:text-base font-extrabold text-amber-400">${Number(entry.weight).toFixed(1)} كجم</div>
+            <div class="text-xs text-slate-400 font-semibold">${escapeHtml(entry.date)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            ${diffBadge}
+            <button
+              type="button"
+              onclick="deleteBodyWeightEntry('${entry.id}')"
+              class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition"
+              title="حذف القياس"
+            >
+              ✕
+            </button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // ==================== SET & EXERCISE MUTATIONS ====================
+    function getDraftSetsForId(exerciseId) {
+      const profileId = getActiveProfile().id;
+      const dayId = appState.selectedDayId;
+      return appState.drafts?.[profileId]?.[dayId]?.[exerciseId] || null;
+    }
+
+    function updateSetInput(exerciseId, setIndex, field, rawValue) {
+      const sets = getDraftSetsForId(exerciseId);
+      if (!sets || !sets[setIndex]) return;
+      const num = parseFloat(rawValue);
+      sets[setIndex][field] = Number.isNaN(num) || num < 0 ? 0 : num;
+      saveState();
+      updateSessionSummaryStrip();
+    }
+
+    function stepSetValue(exerciseId, setIndex, field, delta) {
+      const sets = getDraftSetsForId(exerciseId);
+      if (!sets || !sets[setIndex]) return;
+      const current = Number(sets[setIndex][field]) || 0;
+      const next = Math.max(0, +(current + delta).toFixed(1));
+      sets[setIndex][field] = next;
+      saveState();
+      renderWorkoutView();
+    }
+
+    function toggleSetCompleted(exerciseId, setIndex) {
+      const sets = getDraftSetsForId(exerciseId);
+      if (!sets || !sets[setIndex]) return;
+      sets[setIndex].completed = !sets[setIndex].completed;
+      saveState();
+      renderWorkoutView();
+    }
+
+    function addSetToExercise(exerciseId) {
+      const sets = getDraftSetsForId(exerciseId);
+      if (!sets) return;
+      const last = sets[sets.length - 1] || { weight: 0, reps: 10 };
+      sets.push({
+        weight: last.weight,
+        reps: last.reps,
+        completed: false
+      });
+      saveState();
+      renderWorkoutView();
+      showToast('تمت إضافة مجموعة جديدة');
+    }
+
+    function removeSetFromExercise(exerciseId, setIndex) {
+      const sets = getDraftSetsForId(exerciseId);
+      if (!sets || sets.length <= 1) return;
+      sets.splice(setIndex, 1);
+      saveState();
+      renderWorkoutView();
+    }
+
+    function resetCurrentSessionInputs() {
+      const profileId = getActiveProfile().id;
+      const dayId = appState.selectedDayId;
+      if (appState.drafts[profileId] && appState.drafts[profileId][dayId]) {
+        delete appState.drafts[profileId][dayId];
+      }
+      saveState();
+      renderWorkoutView();
+      showToast('تم تفريغ الحقول وإعادة ضبطها');
+    }
+
+    function saveWorkoutSession() {
+      const profile = getActiveProfile();
+      const day = getCurrentDay();
+
+      let totalVolume = 0;
+      let completedSetsCount = 0;
+      let hasAnyData = false;
+
+      const exercisesPayload = day.exercises.map(ex => {
+        const sets = ensureDraftSets(ex);
+        const cleanSets = sets.map(s => {
+          const w = Number(s.weight) || 0;
+          const r = Number(s.reps) || 0;
+          if (w > 0 || r > 0 || s.completed) hasAnyData = true;
+          if (s.completed) completedSetsCount += 1;
+          totalVolume += w * r;
+          return {
+            weight: w,
+            reps: r,
+            completed: Boolean(s.completed)
+          };
+        });
+
+        return {
+          exerciseId: ex.id,
+          exerciseName: ex.name,
+          sets: cleanSets
+        };
+      });
+
+      if (!hasAnyData) {
+        showToast('سجّل وزن أو عدات أو علّم على مجموعة واحدة على الأقل قبل الحفظ', 'error');
+        return;
+      }
+
+      const sessionRecord = {
+        id: 'sess_' + Date.now(),
+        dayId: day.id,
+        dayTitle: day.fullTitle,
+        date: new Date().toISOString(),
+        totalVolume,
+        completedSets: completedSetsCount,
+        exercises: exercisesPayload
+      };
+
+      profile.history.unshift(sessionRecord);
+      saveState();
+      renderWorkoutView();
+      showToast(`تم حفظ جلسة "${day.muscleLabel}" بنجاح!`);
+    }
+
+    // ==================== ADD / REMOVE CUSTOM EXERCISE ====================
+    function openAddExerciseModal() {
+      const day = getCurrentDay();
+      document.getElementById('addExerciseDayLabel').textContent = `هيتم إضافته إلى: ${day.fullTitle}`;
+      document.getElementById('customExerciseName').value = '';
+      document.getElementById('customExerciseSets').value = '3';
+      document.getElementById('customExerciseReps').value = '10';
+      document.getElementById('addExerciseModal').classList.remove('hidden');
+      document.getElementById('customExerciseName').focus();
+    }
+
+    function closeAddExerciseModal() {
+      document.getElementById('addExerciseModal').classList.add('hidden');
+    }
+
+    function handleAddExercise(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('customExerciseName');
+      const setsInput = document.getElementById('customExerciseSets');
+      const repsInput = document.getElementById('customExerciseReps');
+
+      const name = nameInput.value.trim();
+      const setsCount = Math.max(1, Math.min(10, parseInt(setsInput.value, 10) || 3));
+      const repsCount = Math.max(1, Math.min(50, parseInt(repsInput.value, 10) || 10));
+
+      if (!name) return;
+
+      const day = getCurrentDay();
+      const newExercise = {
+        id: 'ex_custom_' + Date.now(),
+        name,
+        defaultSets: setsCount,
+        defaultReps: repsCount,
+        defaultWeight: 0
+      };
+
+      day.exercises.push(newExercise);
+      saveState();
+      closeAddExerciseModal();
+      renderWorkoutView();
+      showToast(`تم إضافة "${name}" إلى ${day.muscleLabel}`);
+    }
+
+    function removeExerciseFromDay(exerciseId) {
+      const day = getCurrentDay();
+      day.exercises = day.exercises.filter(ex => ex.id !== exerciseId);
+
+      const profileId = getActiveProfile().id;
+      if (appState.drafts?.[profileId]?.[day.id]?.[exerciseId]) {
+        delete appState.drafts[profileId][day.id][exerciseId];
+      }
+
+      saveState();
+      renderWorkoutView();
+      showToast('تم حذف التمرين من اليوم');
+    }
+
+    // ==================== PROFILE MANAGEMENT ====================
+    function openProfileModal() {
+      renderProfilesList();
+      document.getElementById('profileModal').classList.remove('hidden');
+      document.getElementById('newProfileNameInput').value = '';
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+
+    function renderProfilesList() {
+      const listEl = document.getElementById('profilesList');
+      listEl.innerHTML = '';
+      const profilesArr = Object.values(appState.profiles);
+
+      profilesArr.forEach(prof => {
+        const isCurrent = prof.id === appState.activeProfileId;
+        const sessionsCount = (prof.history || []).length;
+
+        const item = document.createElement('div');
+        item.className = `p-3 rounded-xl border flex items-center justify-between gap-2 ${
+          isCurrent
+            ? 'bg-amber-400/15 border-amber-400/50'
+            : 'bg-cardelevated border-borderdark'
+        }`;
+
+        item.innerHTML = `
+          <button
+            type="button"
+            onclick="switchProfile('${prof.id}')"
+            class="flex items-center gap-2.5 text-right flex-1 min-w-0"
+          >
+            <span class="w-8 h-8 rounded-full ${isCurrent ? 'bg-amber-400 text-zinc-950' : 'bg-obsidian text-slate-200'} font-extrabold flex items-center justify-center text-sm shrink-0">
+              ${escapeHtml(prof.name.trim().charAt(0) || 'م')}
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-white truncate flex items-center gap-1.5">
+                <span>${escapeHtml(prof.name)}</span>
+                ${isCurrent ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-zinc-950 font-extrabold">الحالي</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-400">${sessionsCount} جلسة • ${(prof.bodyWeights || []).length} قياس وزن</div>
+            </div>
+          </button>
+
+          ${profilesArr.length > 1 && !isCurrent ? `
+            <button
+              type="button"
+              onclick="deleteProfile('${prof.id}')"
+              class="text-xs text-rose-400 hover:text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-500/10 transition shrink-0"
+              title="حذف الحساب"
+            >
+              حذف
+            </button>
+          ` : ''}
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function switchProfile(profileId) {
+      if (!appState.profiles[profileId]) return;
+      appState.activeProfileId = profileId;
+      saveState();
+      closeProfileModal();
+      renderHeaderProfile();
+      switchMainView(appState.activeView || 'workout');
+      showToast(`تم التبديل إلى حساب "${appState.profiles[profileId].name}"`);
+    }
+
+    function handleCreateProfile(event) {
+      event.preventDefault();
+      const input = document.getElementById('newProfileNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const newId = 'user_' + Date.now();
+      appState.profiles[newId] = createInitialProfile(newId, name, false);
+      appState.activeProfileId = newId;
+      saveState();
+      closeProfileModal();
+      renderHeaderProfile();
+      switchMainView(appState.activeView || 'workout');
+      showToast(`مرحباً بك يا ${name}! تم إنشاء حسابك بنجاح`);
+    }
+
+    function deleteProfile(profileId) {
+      if (profileId === appState.activeProfileId) return;
+      const name = appState.profiles[profileId]?.name || '';
+      delete appState.profiles[profileId];
+      if (appState.drafts[profileId]) delete appState.drafts[profileId];
+      saveState();
+      renderProfilesList();
+      showToast(`تم حذف حساب "${name}"`);
+    }
+
+    // ==================== PROGRESS & HISTORY RENDERING ====================
+    function renderProgressView() {
+      const profile = getActiveProfile();
+      const history = profile.history || [];
+
+      let totalCompletedSets = 0;
+      let totalVolume = 0;
+      history.forEach(sess => {
+        totalCompletedSets += Number(sess.completedSets) || 0;
+        totalVolume += Number(sess.totalVolume) || 0;
+      });
+
+      document.getElementById('metricTotalSessions').textContent = history.length.toLocaleString('ar-EG');
+      document.getElementById('metricCompletedSets').textContent = totalCompletedSets.toLocaleString('ar-EG');
+      document.getElementById('metricTotalVolume').textContent = totalVolume.toLocaleString('ar-EG');
+
+      populateExerciseProgressionSelect();
+      renderExerciseProgression();
+      renderHistoryList();
+    }
+
+    function getAllKnownExercises() {
+      const profile = getActiveProfile();
+      const map = new Map();
+
+      profile.splitDays.forEach(day => {
+        (day.exercises || []).forEach(ex => {
+          map.set(ex.name, { id: ex.id, name: ex.name });
+        });
+      });
+
+      (profile.history || []).forEach(sess => {
+        (sess.exercises || []).forEach(ex => {
+          if (!map.has(ex.exerciseName)) {
+            map.set(ex.exerciseName, { id: ex.exerciseId, name: ex.exerciseName });
+          }
+        });
+      });
+
+      return Array.from(map.values());
+    }
+
+    function populateExerciseProgressionSelect() {
+      const select = document.getElementById('progressExerciseSelect');
+      const prevValue = select.value;
+      const exercises = getAllKnownExercises();
+
+      select.innerHTML = '';
+      exercises.forEach(ex => {
+        const opt = document.createElement('option');
+        opt.value = ex.name;
+        opt.textContent = ex.name;
+        select.appendChild(opt);
+      });
+
+      if (prevValue && exercises.some(e => e.name === prevValue)) {
+        select.value = prevValue;
+      }
+    }
+
+    function renderExerciseProgression() {
+      const select = document.getElementById('progressExerciseSelect');
+      const card = document.getElementById('exerciseProgressionCard');
+      const selectedName = select.value;
+
+      if (!selectedName) {
+        card.innerHTML = `<p class="text-xs text-slate-400">لا توجد تمارين متاحة بعد.</p>`;
+        return;
+      }
+
+      const profile = getActiveProfile();
+      const entries = [];
+      const reversedHistory = [...(profile.history || [])].reverse();
+
+      reversedHistory.forEach(sess => {
+        const match = (sess.exercises || []).find(ex => ex.exerciseName === selectedName);
+        if (match && Array.isArray(match.sets) && match.sets.length > 0) {
+          const maxWeight = Math.max(...match.sets.map(s => Number(s.weight) || 0));
+          const maxReps = Math.max(...match.sets.map(s => Number(s.reps) || 0));
+          const vol = match.sets.reduce((acc, s) => acc + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0);
+          entries.push({
+            date: sess.date,
+            maxWeight,
+            maxReps,
+            vol
+          });
+        }
+      });
+
+      if (entries.length === 0) {
+        card.innerHTML = `
+          <div class="text-center py-4 space-y-1">
+            <p class="text-xs sm:text-sm font-bold text-slate-300">لسه مفيش جلسات محفوظة لتمرين "${escapeHtml(selectedName)}"</p>
+            <p class="text-[11px] text-slate-400">سجّل جلسة واحفظها عشان يظهر تطور وزنك هنا.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const allTimeMaxWeight = Math.max(...entries.map(e => e.maxWeight));
+      const latest = entries[entries.length - 1];
+      const previous = entries.length > 1 ? entries[entries.length - 2] : null;
+
+      let diffBadge = `<span class="text-[11px] font-bold text-slate-400">أول تسجيل</span>`;
+      if (previous) {
+        const diff = +(latest.maxWeight - previous.maxWeight).toFixed(1);
+        if (diff > 0) {
+          diffBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">▲ +${diff} كجم عن الجلسة السابقة</span>`;
+        } else if (diff < 0) {
+          diffBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">▼ ${diff} كجم عن الجلسة السابقة</span>`;
+        } else {
+          diffBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-slate-300">= نفس أعلى وزن السابق</span>`;
+        }
+      }
+
+      const recentEntriesHtml = [...entries].reverse().slice(0, 5).map(item => `
+        <div class="flex items-center justify-between text-xs py-2 border-b border-borderdark/70 last:border-b-0">
+          <span class="text-slate-400">${formatArabicDate(item.date)}</span>
+          <div class="flex items-center gap-3 font-bold">
+            <span class="text-white">أعلى وزن: <strong class="text-amber-400">${item.maxWeight} كجم</strong></span>
+            <span class="text-slate-300">حجم: ${item.vol.toLocaleString('ar-EG')}</span>
+          </div>
+        </div>
+      `).join('');
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-borderdark">
+          <div>
+            <div class="text-xs text-slate-400">أعلى وزن مسجل في التمرين</div>
+            <div class="text-xl font-extrabold text-amber-400">${allTimeMaxWeight} كجم</div>
+          </div>
+          <div class="text-left">
+            ${diffBadge}
+          </div>
+        </div>
+        <div class="pt-2 space-y-1">
+          ${recentEntriesHtml}
+        </div>
+      `;
+    }
+
+    function renderHistoryList() {
+      const profile = getActiveProfile();
+      const filterVal = document.getElementById('historyDayFilter').value;
+      const container = document.getElementById('historyListContainer');
+      container.innerHTML = '';
+
+      let sessions = profile.history || [];
+      if (filterVal !== 'all') {
+        sessions = sessions.filter(s => s.dayId === filterVal);
+      }
+
+      if (sessions.length === 0) {
+        container.innerHTML = `
+          <div class="bg-cardbg border border-borderdark rounded-2xl p-6 text-center space-y-1">
+            <p class="text-sm font-bold text-slate-300">لا توجد جلسات مطابقة للفلتر الحالي</p>
+            <p class="text-xs text-slate-400">اذهب إلى تبويب "التمرين" واحفظ جلستك الأولى.</p>
+          </div>
+        `;
+        return;
+      }
+
+      sessions.forEach(sess => {
+        const card = document.createElement('div');
+        card.className = 'bg-cardbg border border-borderdark rounded-2xl p-4 space-y-2.5';
+
+        const exercisesSummaryHtml = (sess.exercises || []).map(ex => {
+          const setsText = (ex.sets || [])
+            .map((s, idx) => `<span class="inline-block px-2 py-0.5 rounded bg-obsidian text-[11px] font-semibold text-slate-200 border border-borderdark">${idx + 1}: ${s.weight}ك × ${s.reps}</span>`)
+            .join(' ');
+          return `
+            <div class="pt-2 border-t border-borderdark/60 space-y-1">
+              <div class="text-xs font-bold text-slate-200">${escapeHtml(ex.exerciseName)}</div>
+              <div class="flex flex-wrap gap-1.5">${setsText}</div>
+            </div>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold text-white">${escapeHtml(sess.dayTitle || 'جلسة تمرين')}</div>
+              <div class="text-[11px] text-slate-400">${formatArabicDate(sess.date)}</div>
+            </div>
+            <div class="text-left">
+              <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                ${Number(sess.totalVolume || 0).toLocaleString('ar-EG')} كجم
+              </span>
+            </div>
+          </div>
+          ${exercisesSummaryHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ==================== CLEAR & EXPORT DATA ====================
+    function openClearHistoryModal() {
+      document.getElementById('clearHistoryModal').classList.remove('hidden');
+    }
+
+    function closeClearHistoryModal() {
+      document.getElementById('clearHistoryModal').classList.add('hidden');
+    }
+
+    function confirmClearHistory() {
+      const profile = getActiveProfile();
+      profile.history = [];
+      saveState();
+      closeClearHistoryModal();
+      renderProgressView();
+      showToast('تم مسح سجل الجلسات للحساب الحالي');
+    }
+
+    function exportUserData() {
+      const profile = getActiveProfile();
+      const payload = JSON.stringify(profile, null, 2);
+      document.getElementById('exportTextarea').value = payload;
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.add('hidden');
+    }
+
+    function copyExportText() {
+      const textarea = document.getElementById('exportTextarea');
+      textarea.select();
+      textarea.setSelectionRange(0, 999999);
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ البيانات بنجاح');
+      } catch (err) {
+        showToast('حدد النص وانسخه يدوياً', 'error');
+      }
+    }
+
+    function downloadAppHtmlFile() {
+      try {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'منصة-متابعة-التمرين.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('📥 جاري تحميل ملف المنصة على جهازك...');
+      } catch (err) {
+        showToast('تعذر التحميل التلقائي، استخدم قائمة النقاط بالأعلى', 'error');
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function formatArabicDate(isoString) {
+      try {
+        const d = new Date(isoString);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('ar-EG', {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch {
+        return '';
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateRestTimerUI();
+      document.getElementById('openProfileModalBtn').addEventListener('click', openProfileModal);
+
+      ['profileModal', 'addExerciseModal', 'clearHistoryModal', 'exportModal'].forEach(modalId => {
+        const modal = document.getElementById(modalId);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            modal.classList.add('hidden');
+          }
+        });
+      });
+
+      switchMainView(appState.activeView || 'workout');
+    });
+  </script>
+</body>
+</html>
